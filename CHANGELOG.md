@@ -6,6 +6,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2026.12.14.01] - 2026-12-14
+
+### Changed
+- reload_code: rollback hardening, protected setup after the swap, Marketplace restart-repair handling (from ha-hot-reload).
+
+---
+
 ## [2026.11.26.01] - 2026-11-26
 
 Fixes from the 2026-10-17 code review.
