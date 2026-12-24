@@ -1146,3 +1146,51 @@ async def test_a_reload_with_no_entry_loaded_still_works(
     old = current()
     await reload_code(hass)  # nothing to set up, so nothing to check afterwards
     assert current() is not old
+
+
+async def test_reload_refreshes_the_integration_record(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    edit_code: Callable[[str, str], None],
+) -> None:
+    """A file added by the update is in Home Assistant's record after the reload."""
+    from homeassistant.loader import async_get_integration
+
+    old = await async_get_integration(hass, DOMAIN)
+    edit_code("brand_new.py", "X = 1\n")
+    assert "brand_new.py" not in old._top_level_files  # noqa: SLF001
+
+    await reload_code(hass)
+
+    fresh = await async_get_integration(hass, DOMAIN)
+    assert fresh is not old
+    assert "brand_new.py" in fresh._top_level_files  # noqa: SLF001
+
+
+async def test_a_rollback_keeps_the_running_integration_record(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    edit_code: Callable[[str, str], None],
+) -> None:
+    from homeassistant.loader import async_get_loaded_integration
+
+    running = async_get_loaded_integration(hass, DOMAIN)
+    edit_code("const.py", "\nraise ImportError('broken update')\n")
+
+    with pytest.raises(HomeAssistantError, match="previous code is running"):
+        await reload_code(hass)
+
+    assert async_get_loaded_integration(hass, DOMAIN) is running
+
+
+async def test_a_manifest_home_assistant_rejects_unloads_nothing(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    edit_code: Callable[[str, str], None],
+) -> None:
+    edit_code("manifest.json", "{}", replace=True)
+
+    with pytest.raises(HomeAssistantError, match="unchanged"):
+        await reload_code(hass)
+
+    assert init_integration.state is ConfigEntryState.LOADED
