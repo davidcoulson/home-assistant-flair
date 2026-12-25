@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import json
-from collections.abc import Iterator
 import shutil
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -20,9 +19,6 @@ from custom_components import flair
 
 DOMAIN = "flair"
 PACKAGE = "custom_components.flair"
-VERSION = json.loads((Path(flair.__file__).parent / "manifest.json").read_text())[
-    "version"
-]
 ENTRY_DATA = {CONF_CLIENT_ID: "off", CONF_CLIENT_SECRET: "secret"}
 REAL = Path(flair.__file__).parent
 
